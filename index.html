@@ -334,7 +334,6 @@
     <div class="container">
         <div class="header">
             <h1>🎯 InspiTap Inventory System</h1>
-            <p>Silicone Motivational Bracelets - Professional Inventory Management</p>
         </div>
 
         <div class="tabs">
@@ -482,6 +481,31 @@
     </div>
 
     <script>
+        // 🔒 PASSWORD PROTECTION
+        function checkPassword() {
+            const correctPassword = "Lionssucks13!"; // Change this to your desired password
+            const userPassword = prompt("🔒 Enter password to access InspiTap Inventory System:");
+            
+            if (userPassword === null) {
+                // User clicked cancel
+                window.location.href = "https://google.com";
+                return false;
+            }
+            
+            if (userPassword !== correctPassword) {
+                alert("❌ Incorrect password! Access denied.");
+                window.location.href = "https://google.com";
+                return false;
+            }
+            
+            return true;
+        }
+
+        // Check password immediately when page loads
+        if (!checkPassword()) {
+            document.body.style.display = "none";
+        }
+
         let inventory = JSON.parse(localStorage.getItem('inspitapInventory')) || [
             {
                 id: 1,
