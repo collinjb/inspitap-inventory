@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InspiTap Inventory System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px 20px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            background: none;
+            font-size: 1em;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .tab:hover:not(.active) {
+            background: #e9ecef;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .stat-card h3 {
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .stat-card .value {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .inventory-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .form-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .form-group input, .form-group select {
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            font-size: 0.9em;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .inventory-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .inventory-table th {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .inventory-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 0.9em;
+        }
+
+        .inventory-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .inventory-table input {
+            border: none;
+            padding: 8px;
+            width: 100%;
+            border-radius: 4px;
+            background: transparent;
+        }
+
+        .inventory-table input:focus {
+            background: white;
+            border: 2px solid #667eea;
+        }
+
+        .low-stock {
+            background-color: #fff3cd !important;
+            border-left: 4px solid #ffc107;
+        }
+
+        .critical-stock {
+            background-color: #f8d7da !important;
+            border-left: 4px solid #dc3545;
+        }
+
+        .stock-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .stock-good { background: #28a745; }
+        .stock-low { background: #ffc107; }
+        .stock-critical { background: #dc3545; }
+
+        .btn-sale {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 8px 12px;
+            font-size: 0.8em;
+            margin-right: 5px;
+        }
+
+        .btn-sale:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn-sale:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-sample {
+            background: linear-gradient(135deg, #fd7e14 0%, #e83e8c 100%);
+            color: white;
+            padding: 8px 12px;
+            font-size: 0.8em;
+            margin-left: 5px;
+        }
+
+        .btn-sample:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(253, 126, 20, 0.4);
+        }
+
+        .btn-sample:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .sale-controls {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .notes-cell {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .export-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .tab-content {
+                padding: 20px;
+            }
+            
+            .inventory-table {
+                font-size: 0.8em;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 InspiTap Inventory System</h1>
+            <p>Silicone Motivational Bracelets - Professional Inventory Management</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab(0)">📊 Dashboard</button>
+            <button class="tab" onclick="switchTab(1)">📦 Inventory Management</button>
+            <button class="tab" onclick="switchTab(2)">📈 Reports & Export</button>
+        </div>
+
+        <div class="tab-content active">
+            <div class="dashboard">
+                <div class="stat-card">
+                    <h3>Total Products</h3>
+                    <div class="value" id="totalProducts">0</div>
+                    <small>Unique Styles</small>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Inventory</h3>
+                    <div class="value" id="totalInventory">0</div>
+                    <small>Units in Stock</small>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Sold</h3>
+                    <div class="value" id="totalSold">0</div>
+                    <small>Units Sold</small>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Samples</h3>
+                    <div class="value" id="totalSamples">0</div>
+                    <small>Given as Samples</small>
+                </div>
+                <div class="stat-card">
+                    <h3>Low Stock Items</h3>
+                    <div class="value" id="lowStockCount">0</div>
+                    <small>Need Restocking</small>
+                </div>
+            </div>
+
+            <div class="inventory-section">
+                <h2 class="section-title">💰 Profit & Loss</h2>
+                <div class="dashboard">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+                        <h3>Net Profit/Loss</h3>
+                        <div class="value" id="netProfit">$0.00</div>
+                        <small>Total Business Performance</small>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #17a2b8 0%, #6f42c1 100%);">
+                        <h3>Sales Profit</h3>
+                        <div class="value" id="salesProfit">$0.00</div>
+                        <small>Revenue from Sales</small>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #6c757d 0%, #495057 100%);">
+                        <h3>Startup Costs</h3>
+                        <div class="value">-$2,255.59</div>
+                        <small>Initial Investment</small>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #fd7e14 0%, #e83e8c 100%);">
+                        <h3>Break Even Point</h3>
+                        <div class="value" id="breakEvenPoint">376</div>
+                        <small>Units to Break Even</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="inventory-section">
+                <h2 class="section-title">🚨 Low Stock Alerts</h2>
+                <div id="lowStockTable"></div>
+            </div>
+
+            <div class="inventory-section">
+                <h2 class="section-title">🎁 Sample Distribution by Design</h2>
+                <div id="samplesTable"></div>
+            </div>
+        </div>
+
+        <div class="tab-content">
+            <div class="controls">
+                <button class="btn btn-primary" onclick="addNewProduct()">➕ Add New Product</button>
+                <button class="btn btn-secondary" onclick="exportToCSV()">📥 Export CSV</button>
+                <div class="form-group">
+                    <label>Low Stock Alert Threshold:</label>
+                    <input type="number" id="lowStockThreshold" value="20" min="1" max="100" onchange="updateDashboard()">
+                </div>
+            </div>
+
+            <div class="inventory-section">
+                <h2 class="section-title">📦 Product Inventory</h2>
+                <table class="inventory-table" id="inventoryTable">
+                    <thead>
+                        <tr>
+                            <th>Style Name</th>
+                            <th>SKU</th>
+                            <th>Stock Qty</th>
+                            <th>Sold Qty</th>
+                            <th>Sample Qty</th>
+                            <th>Restock Date</th>
+                            <th>Restock Qty</th>
+                            <th>Notes</th>
+                            <th>Actions</th>
+                            <th>Quick Sale</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="tab-content">
+            <div class="inventory-section">
+                <h2 class="section-title">📈 Business Reports</h2>
+                <div class="dashboard">
+                    <div class="stat-card">
+                        <h3>Inventory Value</h3>
+                        <div class="value" id="inventoryValue">$0</div>
+                        <small>Estimated at $6/unit profit</small>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Revenue Generated</h3>
+                        <div class="value" id="totalRevenue">$0</div>
+                        <small>Estimated at $15/unit</small>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Turnover Rate</h3>
+                        <div class="value" id="turnoverRate">0%</div>
+                        <small>Sold vs Total Stock</small>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Top Performer</h3>
+                        <div class="value" id="topPerformer">-</div>
+                        <small>Best Selling Style</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="export-section">
+                <h3>📊 Export Options</h3>
+                <p>Download your inventory data in various formats:</p>
+                <div class="controls" style="margin-top: 15px;">
+                    <button class="btn btn-primary" onclick="exportToCSV()">📄 CSV Export</button>
+                    <button class="btn btn-secondary" onclick="printReport()">🖨️ Print Report</button>
+                    <button class="btn btn-secondary" onclick="exportJSON()">📋 JSON Backup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let inventory = JSON.parse(localStorage.getItem('inspitapInventory')) || [
+            {
+                id: 1,
+                styleName: "Black - Prove Them Wrong",
+                sku: "INSPI-BLACK-PTW-001",
+                stockQty: 45,
+                soldQty: 23,
+                sampleQty: 3,
+                restockDate: "2025-09-15",
+                restockQty: 50,
+                notes: "Popular design, steady sales"
+            },
+            {
+                id: 2,
+                styleName: "White - Faith Over Fear",
+                sku: "INSPI-WHITE-FOF-002",
+                stockQty: 12,
+                soldQty: 38,
+                sampleQty: 5,
+                restockDate: "2025-08-20",
+                restockQty: 40,
+                notes: "Low stock - reorder soon"
+            },
+            {
+                id: 3,
+                styleName: "Navy - Never Give Up",
+                sku: "INSPI-NAVY-NGU-003",
+                stockQty: 67,
+                soldQty: 15,
+                sampleQty: 2,
+                restockDate: "",
+                restockQty: 0,
+                notes: "New design, building momentum"
+            },
+            {
+                id: 4,
+                styleName: "Pink - Dream Big",
+                sku: "INSPI-PINK-DB-004",
+                stockQty: 8,
+                soldQty: 42,
+                sampleQty: 7,
+                restockDate: "2025-08-25",
+                restockQty: 60,
+                notes: "Very popular with younger customers"
+            }
+        ];
+
+        // Profit/Loss tracking
+        let businessData = JSON.parse(localStorage.getItem('inspitapBusinessData')) || {
+            startupCosts: -2255.59,
+            profitPerSale: 6.00,
+            totalSalesProfit: 0
+        };
+
+        let nextId = Math.max(...inventory.map(item => item.id), 0) + 1;
+
+        function switchTab(index) {
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            contents.forEach(content => content.classList.remove('active'));
+            
+            tabs[index].classList.add('active');
+            contents[index].classList.add('active');
+            
+            if (index === 0) updateDashboard();
+            if (index === 1) renderInventoryTable();
+            if (index === 2) updateReports();
+        }
+
+        function renderInventoryTable() {
+            const tbody = document.getElementById('inventoryBody');
+            const lowStockThreshold = parseInt(document.getElementById('lowStockThreshold').value);
+            
+            tbody.innerHTML = inventory.map(item => {
+                const stockLevel = item.stockQty <= 5 ? 'critical-stock' : 
+                                 item.stockQty <= lowStockThreshold ? 'low-stock' : '';
+                
+                const stockIndicator = item.stockQty <= 5 ? 'stock-critical' : 
+                                      item.stockQty <= lowStockThreshold ? 'stock-low' : 'stock-good';
+                
+                return `
+                    <tr class="${stockLevel}">
+                        <td>
+                            <span class="stock-indicator ${stockIndicator}"></span>
+                            <input type="text" value="${item.styleName}" onchange="updateItem(${item.id}, 'styleName', this.value)">
+                        </td>
+                        <td><input type="text" value="${item.sku}" onchange="updateItem(${item.id}, 'sku', this.value)"></td>
+                        <td><input type="number" value="${item.stockQty}" min="0" onchange="updateItem(${item.id}, 'stockQty', parseInt(this.value) || 0)"></td>
+                        <td><input type="number" value="${item.soldQty}" min="0" onchange="updateItem(${item.id}, 'soldQty', parseInt(this.value) || 0)"></td>
+                        <td><input type="number" value="${item.sampleQty || 0}" min="0" onchange="updateItem(${item.id}, 'sampleQty', parseInt(this.value) || 0)"></td>
+                        <td><input type="date" value="${item.restockDate}" onchange="updateItem(${item.id}, 'restockDate', this.value)"></td>
+                        <td><input type="number" value="${item.restockQty}" min="0" onchange="updateItem(${item.id}, 'restockQty', parseInt(this.value) || 0)"></td>
+                        <td class="notes-cell"><input type="text" value="${item.notes}" onchange="updateItem(${item.id}, 'notes', this.value)" placeholder="Add notes..."></td>
+                        <td>
+                            <button class="btn btn-secondary" onclick="removeItem(${item.id})" style="padding: 5px 10px; font-size: 0.8em;">🗑️</button>
+                        </td>
+                        <td>
+                            <div class="sale-controls">
+                                <button class="btn btn-sale" onclick="recordSale(${item.id})" ${item.stockQty <= 0 ? 'disabled' : ''}>
+                                    💰 Sale
+                                </button>
+                                <button class="btn btn-sample" onclick="recordSample(${item.id})" ${item.stockQty <= 0 ? 'disabled' : ''}>
+                                    🎁 Sample
+                                </button>
+                                <div style="margin-top: 8px; display: flex; gap: 5px; align-items: center;">
+                                    <input type="number" id="saleQty${item.id}" value="1" min="1" max="${item.stockQty}" style="width: 45px; padding: 4px; border: 1px solid #ddd; border-radius: 4px;">
+                                    <button class="btn btn-sale" onclick="recordMultipleSales(${item.id})" ${item.stockQty <= 0 ? 'disabled' : ''} style="padding: 6px 8px; font-size: 0.7em;">
+                                        💰×
+                                    </button>
+                                    <button class="btn btn-sample" onclick="recordMultipleSamples(${item.id})" ${item.stockQty <= 0 ? 'disabled' : ''} style="padding: 6px 8px; font-size: 0.7em;">
+                                        🎁×
+                                    </button>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            
+            saveData();
+        }
+
+        function updateItem(id, field, value) {
+            const item = inventory.find(item => item.id === id);
+            if (item) {
+                item[field] = value;
+                saveData();
+                updateDashboard();
+            }
+        }
+
+        function recordSale(id) {
+            const item = inventory.find(item => item.id === id);
+            if (item && item.stockQty > 0) {
+                item.stockQty -= 1;
+                item.soldQty += 1;
+                businessData.totalSalesProfit += businessData.profitPerSale;
+                
+                saveData();
+                renderInventoryTable();
+                updateDashboard();
+                updateReports();
+                
+                // Show success message
+                showSaleNotification(item.styleName, 1);
+            }
+        }
+
+        function recordMultipleSales(id) {
+            const item = inventory.find(item => item.id === id);
+            const qtyInput = document.getElementById(`saleQty${id}`);
+            const saleQty = parseInt(qtyInput.value) || 1;
+            
+            if (item && item.stockQty >= saleQty && saleQty > 0) {
+                item.stockQty -= saleQty;
+                item.soldQty += saleQty;
+                businessData.totalSalesProfit += (businessData.profitPerSale * saleQty);
+                
+                saveData();
+                renderInventoryTable();
+                updateDashboard();
+                updateReports();
+                
+                // Show success message
+                showSaleNotification(item.styleName, saleQty);
+            } else {
+                alert(`Cannot sell ${saleQty} units. Only ${item.stockQty} in stock.`);
+            }
+        }
+
+        function recordSample(id) {
+            const item = inventory.find(item => item.id === id);
+            if (item && item.stockQty > 0) {
+                item.stockQty -= 1;
+                item.sampleQty = (item.sampleQty || 0) + 1;
+                
+                saveData();
+                renderInventoryTable();
+                updateDashboard();
+                updateReports();
+                
+                // Show success message
+                showSampleNotification(item.styleName, 1);
+            }
+        }
+
+        function recordMultipleSamples(id) {
+            const item = inventory.find(item => item.id === id);
+            const qtyInput = document.getElementById(`saleQty${id}`);
+            const sampleQty = parseInt(qtyInput.value) || 1;
+            
+            if (item && item.stockQty >= sampleQty && sampleQty > 0) {
+                item.stockQty -= sampleQty;
+                item.sampleQty = (item.sampleQty || 0) + sampleQty;
+                
+                saveData();
+                renderInventoryTable();
+                updateDashboard();
+                updateReports();
+                
+                // Show success message
+                showSampleNotification(item.styleName, sampleQty);
+            } else {
+                alert(`Cannot give ${sampleQty} samples. Only ${item.stockQty} in stock.`);
+            }
+        }
+
+        function showSaleNotification(styleName, qty) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, #28a745, #20c997);
+                color: white;
+                padding: 15px 20px;
+                border-radius: 10px;
+                box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+                z-index: 1000;
+                font-weight: 600;
+                transform: translateX(400px);
+                transition: transform 0.3s ease;
+            `;
+            notification.innerHTML = `
+                <div>🎉 Sale Recorded!</div>
+                <div style="font-size: 0.9em; opacity: 0.9; margin-top: 5px;">
+                    ${qty} × ${styleName}<br>
+                    Profit: +$${(businessData.profitPerSale * qty).toFixed(2)}
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(400px)';
+                setTimeout(() => document.body.removeChild(notification), 300);
+            }, 3000);
+        }
+
+        function showSampleNotification(styleName, qty) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 80px;
+                right: 20px;
+                background: linear-gradient(135deg, #fd7e14, #e83e8c);
+                color: white;
+                padding: 15px 20px;
+                border-radius: 10px;
+                box-shadow: 0 5px 15px rgba(253, 126, 20, 0.3);
+                z-index: 1000;
+                font-weight: 600;
+                transform: translateX(400px);
+                transition: transform 0.3s ease;
+            `;
+            notification.innerHTML = `
+                <div>🎁 Sample Given!</div>
+                <div style="font-size: 0.9em; opacity: 0.9; margin-top: 5px;">
+                    ${qty} × ${styleName}<br>
+                    Marketing Investment
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(400px)';
+                setTimeout(() => document.body.removeChild(notification), 300);
+            }, 3000);
+        }
+
+        function addNewProduct() {
+            const newProduct = {
+                id: nextId++,
+                styleName: "New Style - Enter Name",
+                sku: `INSPI-NEW-${String(nextId).padStart(3, '0')}`,
+                stockQty: 0,
+                soldQty: 0,
+                sampleQty: 0,
+                restockDate: "",
+                restockQty: 0,
+                notes: ""
+            };
+            
+            inventory.push(newProduct);
+            renderInventoryTable();
+            updateDashboard();
+        }
+
+        function removeItem(id) {
+            if (confirm('Are you sure you want to remove this item?')) {
+                inventory = inventory.filter(item => item.id !== id);
+                renderInventoryTable();
+                updateDashboard();
+            }
+        }
+
+        function updateDashboard() {
+            const lowStockThreshold = parseInt(document.getElementById('lowStockThreshold').value);
+            
+            const totalProducts = inventory.length;
+            const totalInventory = inventory.reduce((sum, item) => sum + item.stockQty, 0);
+            const totalSold = inventory.reduce((sum, item) => sum + item.soldQty, 0);
+            const totalSamples = inventory.reduce((sum, item) => sum + (item.sampleQty || 0), 0);
+            const lowStockItems = inventory.filter(item => item.stockQty <= lowStockThreshold);
+            
+            // Calculate profit/loss
+            const netProfit = businessData.startupCosts + businessData.totalSalesProfit;
+            const breakEvenUnits = Math.ceil(Math.abs(businessData.startupCosts) / businessData.profitPerSale);
+            
+            document.getElementById('totalProducts').textContent = totalProducts;
+            document.getElementById('totalInventory').textContent = totalInventory;
+            document.getElementById('totalSold').textContent = totalSold;
+            document.getElementById('totalSamples').textContent = totalSamples;
+            document.getElementById('lowStockCount').textContent = lowStockItems.length;
+            
+            // Update profit/loss displays
+            const netProfitElement = document.getElementById('netProfit');
+            netProfitElement.textContent = `${netProfit.toFixed(2)}`;
+            netProfitElement.style.color = netProfit >= 0 ? '#ffffff' : '#ffffff';
+            
+            document.getElementById('salesProfit').textContent = `${businessData.totalSalesProfit.toFixed(2)}`;
+            document.getElementById('breakEvenPoint').textContent = `${breakEvenUnits} units`;
+            
+            // Update low stock table
+            const lowStockTable = document.getElementById('lowStockTable');
+            if (lowStockItems.length > 0) {
+                lowStockTable.innerHTML = `
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th>Style Name</th>
+                                <th>Current Stock</th>
+                                <th>Restock Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${lowStockItems.map(item => `
+                                <tr class="${item.stockQty <= 5 ? 'critical-stock' : 'low-stock'}">
+                                    <td>${item.styleName}</td>
+                                    <td>${item.stockQty}</td>
+                                    <td>${item.restockDate || 'Not Scheduled'}</td>
+                                    <td>${item.stockQty <= 5 ? '🚨 Critical' : '⚠️ Low Stock'}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } else {
+                lowStockTable.innerHTML = '<p style="text-align: center; color: #28a745; font-size: 1.1em;">✅ All products are well stocked!</p>';
+            }
+
+            // Update samples table
+            const samplesTable = document.getElementById('samplesTable');
+            const samplesData = inventory.filter(item => (item.sampleQty || 0) > 0);
+            if (samplesData.length > 0) {
+                samplesTable.innerHTML = `
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th>Style Name</th>
+                                <th>Samples Given</th>
+                                <th>Sales Conversion</th>
+                                <th>Sample ROI</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${samplesData.map(item => {
+                                const conversionRate = item.sampleQty > 0 ? ((item.soldQty / item.sampleQty) * 100).toFixed(1) : '0.0';
+                                const roi = item.sampleQty > 0 ? (((item.soldQty * businessData.profitPerSale) / (item.sampleQty * 6)) * 100).toFixed(1) : '0.0';
+                                return `
+                                    <tr>
+                                        <td>${item.styleName}</td>
+                                        <td>${item.sampleQty || 0}</td>
+                                        <td>${conversionRate}%</td>
+                                        <td>${roi}% ROI</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } else {
+                samplesTable.innerHTML = '<p style="text-align: center; color: #6c757d; font-size: 1.1em;">📋 No samples distributed yet</p>';
+            }
+        }
+
+        function updateReports() {
+            const totalInventory = inventory.reduce((sum, item) => sum + item.stockQty, 0);
+            const totalSold = inventory.reduce((sum, item) => sum + item.soldQty, 0);
+            const inventoryValue = totalInventory * 6; // $6 profit per unit
+            const totalRevenue = totalSold * 15; // $15 selling price per unit
+            const turnoverRate = totalInventory > 0 ? Math.round((totalSold / (totalInventory + totalSold)) * 100) : 0;
+            
+            // Find top performer
+            const topPerformer = inventory.length > 0 ? 
+                inventory.reduce((max, item) => item.soldQty > max.soldQty ? item : max).styleName.split(' - ')[1] || 'None' : 'None';
+            
+            document.getElementById('inventoryValue').textContent = `${inventoryValue.toLocaleString()}`;
+            document.getElementById('totalRevenue').textContent = `${totalRevenue.toLocaleString()}`;
+            document.getElementById('turnoverRate').textContent = `${turnoverRate}%`;
+            document.getElementById('topPerformer').textContent = topPerformer;
+        }
+
+        function exportToCSV() {
+            const headers = ['Style Name', 'SKU', 'Stock Quantity', 'Sold Quantity', 'Sample Quantity', 'Restock Date', 'Restock Quantity', 'Notes'];
+            const csvContent = [
+                headers.join(','),
+                ...inventory.map(item => [
+                    `"${item.styleName}"`,
+                    `"${item.sku}"`,
+                    item.stockQty,
+                    item.soldQty,
+                    item.sampleQty || 0,
+                    `"${item.restockDate}"`,
+                    item.restockQty,
+                    `"${item.notes}"`
+                ].join(','))
+            ].join('\n');
+            
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `inspitap-inventory-${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        function exportJSON() {
+            const exportData = {
+                inventory: inventory,
+                businessData: businessData,
+                exportDate: new Date().toISOString()
+            };
+            const jsonContent = JSON.stringify(exportData, null, 2);
+            const blob = new Blob([jsonContent], { type: 'application/json' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `inspitap-backup-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        function printReport() {
+            window.print();
+        }
+
+        function saveData() {
+            localStorage.setItem('inspitapInventory', JSON.stringify(inventory));
+            localStorage.setItem('inspitapBusinessData', JSON.stringify(businessData));
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            renderInventoryTable();
+            updateDashboard();
+            updateReports();
+        });
+    </script>
+</body>
+</html>
